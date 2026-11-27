@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-theme="crimson">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RhKmn39CarteYxYeHuipOj6jIVqin800D6XiPbLGrf0=' 'sha256-kxEFc1d7LT9S9z7OyTUzsijUF5TFimOuBluv7kHQAtk=' 'sha256-qQL/tP1YK/cJiqauiXyqg37ix2EaET6mw8uyn/mSqtQ=' https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vtaxypufrkcrqdvlzjuu.supabase.co wss://vtaxypufrkcrqdvlzjuu.supabase.co https://world.openfoodfacts.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111F">
+<title>Represted</title>
+<meta name="description" content="Today's workout, planned around your recovery.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Represted">
+<script>try{var t=localStorage.getItem('rw-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Gabarito:wght@400..900&family=Nunito:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="boot" id="boot" aria-label="Loading"><i></i><p>racking the weights…</p></div>
+<div class="offline" id="offline" hidden>You're offline. Changes will need a connection to save.</div>
+
+<div class="phone" id="phone">
+
+  <!-- AUTH -->
+  <section class="screen" id="s-auth" aria-label="Sign in">
+    <div class="auth">
+      <a class="brand" href="./"><i></i>Represted</a>
+      <h1 id="auth-h">Welcome back.</h1>
+      <p class="lede" id="auth-lede">Sign in to see today's workout.</p>
+      <form id="auth-form" novalidate>
+        <div class="inp" id="f-email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email" required></div>
+        <div class="inp" id="f-pass"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" minlength="8" required></div>
+        <div class="msg" id="auth-msg" role="alert" hidden></div>
+        <button class="btn btn-primary" type="submit" id="auth-go">Sign in</button>
+        <div class="alt">
+          <button class="linkish" type="button" id="auth-switch">New here? Create an account</button>
+          <button class="linkish" type="button" id="auth-forgot">Forgot password?</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section class="screen" id="s-onboard" aria-label="Set up">
+    <header class="top"><div class="top-row"><button class="linkish" id="ob-back" type="button">← Back</button><div class="pill" id="ob-step">Step 1 of 3</div></div></header>
+    <div id="ob-1">
+      <p class="eyebrow">Set up</p>
+      <h1 class="h-today">What do you train?</h1>
+      <p class="lede">Pick one to start. You can change it any time and your history stays.</p>
+      <div class="section sports" id="sports"></div>
+    </div>
+    <div id="ob-2" hidden>
+      <p class="eyebrow">Set up</p>
+      <h1 class="h-today">How many days a week?</h1>
+      <p class="lede">Be realistic. Plans are built around this, and you can change it later.</p>
+      <div class="bigstep" role="group" aria-label="Training days per week">
+        <button type="button" data-ob-days="-1" aria-label="Fewer days">−</button>
+        <output id="ob-days">3</output>
+        <button type="button" data-ob-days="1" aria-label="More days">+</button>
+      </div>
+      <p class="lede" id="ob-days-note" style="text-align:center;margin:0 auto"></p>
+    </div>
+    <div id="ob-8" hidden>
+      <p class="eyebrow">Set up</p>
+      <h1 class="h-today">Whose program?</h1>
+      <p class="lede">Follow the app's plan, or build your own week: which day is chest, back, legs, and the exercises you do on each. Either way Represted tracks which muscles are ready.</p>
+      <div class="section sports" id="ob-mode">
+        <button type="button" class="sport noic" data-mode="app"><span><b>Use the app's program</b><small>A new workout every day, picked from what's recovered</small></span><span class="tick"></span></button>
+        <button type="button" class="sport noic" data-mode="custom"><span><b>Build my own</b><small>Your days, your exercises, your sets. Change it any time in Settings</small></span><span class="tick"></span></button>
+      </div>
+    </div>
+    <div id="ob-3" hidden>
+      <p class="eyebrow">About you</p>
+      <h1 class="h-today">A few numbers</h1>
+      <p class="lede">They size your plan and your calories. Only you can see them.</p>
+      <div class="section"><div class="pick" role="group" aria-label="Units" id="ob-units"><button type="button" data-units="metric">kg · cm</button><button type="button" data-units="imperial">lb · ft</button></div></div>
+      <div class="section card">
+        <div class="field"><span class="lbl" id="sex-l">Sex</span><div class="pick sm" role="group" aria-labelledby="sex-l" id="ob-sex"><button type="button" data-sex="male">Male</button><button type="button" data-sex="female">Female</button><button type="button" data-sex="other">Other</button></div></div>
+        <div class="field"><label for="ob-age">Age</label><span class="num-in"><input id="ob-age" type="number" inputmode="numeric" min="13" max="100"><i>years</i></span></div>
+        <div class="field"><span class="lbl">Height</span>
+          <span class="num-in" id="ob-h-m"><input id="ob-hcm" type="number" inputmode="decimal" aria-label="Height in centimetres"><i>cm</i></span>
+          <span class="num-in" id="ob-h-i" hidden><input id="ob-hft" type="number" inputmode="numeric" aria-label="Height, feet" style="width:56px"><i>ft</i><input id="ob-hin" type="number" inputmode="numeric" aria-label="Height, inches" style="width:56px"><i>in</i></span></div>
+        <div class="field"><label for="ob-w">Weight</label><span class="num-in"><input id="ob-w" type="number" inputmode="decimal"><i id="ob-w-u">kg</i></span></div>
+      </div>
+      <div class="msg err" id="ob-3-msg" role="alert" hidden></div>
+    </div>
+    <div id="ob-4" hidden>
+      <p class="eyebrow">Your goal</p>
+      <h1 class="h-today">What are you after?</h1>
+      <p class="lede">It shapes your reps, sets and daily calories. You can change it later.</p>
+      <div class="section sports" id="goals"></div>
+      <div class="section" id="inj-wrap" hidden>
+        <div class="sec-head"><h2>Which area?</h2></div>
+        <div class="chips" id="inj" role="group" aria-label="Injured areas"></div>
+        <p class="note">Exercises that load it are left out and everything stays light. Follow your physio's or doctor's advice first.</p>
+      </div>
+      <div class="section"><div class="sec-head"><h2>Outside training, you're…</h2></div><div class="pick" id="ob-life" role="group" aria-label="Daily activity"></div></div>
+    </div>
+    <div id="ob-5" hidden>
+      <p class="eyebrow">Food</p>
+      <h1 class="h-today">Track calories too?</h1>
+      <p class="lede">Optional. Type what you ate in plain words and Represted counts calories, protein, carbs and fat. Workouts and anything else you do are added on top.</p>
+      <div class="section card pad" id="ob-targets"></div>
+    </div>
+    <div id="ob-7" hidden>
+      <p class="eyebrow">Supplements</p>
+      <h1 class="h-today">Take any supplements?</h1>
+      <p class="lede">Add each one with the time you take it: creatine in the morning, magnesium at night. Each time gets its own reminder, and you tick them off on Today.</p>
+      <div class="section" id="ob-supps"></div>
+    </div>
+    <div id="ob-6" hidden>
+      <p class="eyebrow">Set up</p>
+      <h1 class="h-today">Want a daily workout nudge?</h1>
+      <p class="lede" id="ob-6-lede">We'll remind you on days you still have sessions left this week. Never on days you've trained. Prefer none? Tap "No reminders". You can turn them on later in Settings.</p>
+      <div class="section card">
+        <div class="field"><label for="ob-time">Remind me at</label><input type="time" id="ob-time" value="17:30"></div>
+      </div>
+      <p class="note" id="ob-push-note"></p>
+    </div>
+    <div class="cta"><button class="btn btn-ghost" id="ob-skip" type="button" hidden>No reminders</button><button class="btn btn-primary" id="ob-next" type="button">Continue</button></div>
+  </section>
+
+  <!-- CUSTOM WORKOUT BUILDER -->
+  <section class="screen" id="s-plan" aria-label="Customize workouts">
+    <header class="top"><div class="top-row"><button class="linkish" id="plan-back" type="button">← Back</button><div class="pill" id="plan-count"></div></div></header>
+    <p class="eyebrow">Customize workouts</p>
+    <h1 class="h-today">Your week</h1>
+    <p class="lede">Tap the days you train. Name each one and add the exercises you do. Days you leave off are rest days.</p>
+    <div class="section"><div class="wkpick" id="plan-days" role="group" aria-label="Training days"></div></div>
+    <div id="plan-list"></div>
+    <div class="msg err" id="plan-msg" role="alert" hidden></div>
+    <div style="text-align:center" id="plan-app-wrap" hidden><button class="linkish" type="button" id="plan-use-app">Use the app's program instead</button></div>
+    <div class="cta"><button class="btn btn-primary" type="button" id="plan-save">Save my workouts</button></div>
+  </section>
+
+  <!-- TODAY -->
+  <section class="screen" id="s-today" aria-label="Today">
+    <header class="top"><div class="top-row"><div class="brand"><i></i>Represted</div><div class="pill" id="wk-pill"></div></div></header>
+    <p class="eyebrow" id="today-date"></p>
+    <h1 class="h-today" id="today-title"></h1>
+    <p class="lede" id="today-why"></p>
+    <button class="sticky" id="today-note" type="button" hidden></button>
+    <div id="today-body"></div>
+    <div id="today-supps"></div>
+  </section>
+
+  <!-- LOG: food + activity -->
+  <section class="screen" id="s-log" aria-label="Food and activity">
+    <header class="top"><div class="top-row"><div class="brand"><i></i>Represted</div>
+      <div class="daynav"><button type="button" id="log-prev" aria-label="Previous day">‹</button><span id="log-day"></span><button type="button" id="log-next" aria-label="Next day">›</button></div></div></header>
+    <p class="eyebrow">Food & activity</p>
+    <h1 class="h-today" id="log-title"></h1>
+    <p class="lede" id="log-lede"></p>
+    <button class="phase-chip" type="button" id="log-phase" hidden></button>
+    <div class="section" id="log-sum"></div>
+    <div class="section">
+      <div class="sec-head"><h2>Activity</h2><span class="muted" id="act-total"></span></div>
+      <div class="card" id="act-list"></div>
+      <form class="adder" id="act-form"><label for="act-text" class="sr">What else did you do?</label><input id="act-text" placeholder="e.g. bouldering 2h, wakeboarding 45 min" autocomplete="off" enterkeyhint="done"><button class="btn btn-primary btn-sm" type="submit">Add</button></form>
+      <div id="act-review"></div>
+    </div>
+    <div class="section" id="food-sec">
+      <div class="sec-head"><h2>Food</h2><span class="muted" id="food-total"></span></div>
+      <div class="card" id="food-list"></div>
+      <form class="adder" id="food-form"><label for="food-text" class="sr">What did you eat?</label><textarea id="food-text" rows="2" placeholder="e.g. 3 eggs, 2 slices toast, a banana"></textarea><button class="btn btn-primary btn-sm" type="submit">Add</button></form>
+      <div id="food-review"></div>
+    </div>
+    <div class="section" id="food-off" hidden><div class="card pad"><b>Calorie tracking is off</b><p class="note">Turn it on to count what you eat against a daily target that grows with everything you do.</p><button class="btn btn-ghost btn-sm" type="button" id="food-on">Turn on</button></div></div>
+    <p class="disclaimer">Estimates from typical values. Not medical or dietary advice.</p>
+  </section>
+
+  <!-- WEEK -->
+  <section class="screen" id="s-week" aria-label="This week">
+    <header class="top"><div class="top-row"><div class="brand"><i></i>Represted</div><div class="pill" id="wk-days"></div></div></header>
+    <p class="eyebrow">This week</p>
+    <h1 class="h-today" id="wk-title"></h1>
+    <p class="lede">The plan moves with the days you actually train. Skip a day and the rest of the week adjusts.</p>
+    <div class="section"><div class="week" id="week"></div></div>
+    <div class="section"><div class="sec-head"><h2>Coming up</h2></div><div class="card" id="upnext"></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="screen" id="s-history" aria-label="History">
+    <header class="top"><div class="top-row"><div class="brand"><i></i>Represted</div><div class="pill" id="hist-count"></div></div></header>
+    <p class="eyebrow">History</p>
+    <h1 class="h-today">What you did</h1>
+    <p class="lede">Every set you log feeds the next plan: what's tired, what's ready, and how much heavier to go.</p>
+    <div class="section"><div class="sec-head"><h2>Recovery now</h2></div><div class="card" id="hist-ready"></div></div>
+    <div class="section"><div class="sec-head"><h2>Sessions</h2></div><div class="card" id="history"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="s-settings" aria-label="Settings">
+    <header class="top"><div class="top-row"><div class="brand"><i></i>Represted</div><div class="pill" id="me-email"></div></div></header>
+    <p class="eyebrow">Settings</p>
+    <h1 class="h-today">Make it yours</h1>
+
+    <div class="section">
+      <div class="sec-head"><h2>Theme</h2></div>
+      <div class="themes" id="themes">
+        <button class="swatch" type="button" data-theme-pick="crimson"><div class="chips"><i style="background:#08111F"></i><i style="background:#162845"></i><i style="background:#A3132C"></i></div><b>Crimson</b><small>Dark red, navy</small></button>
+        <button class="swatch" type="button" data-theme-pick="mono"><div class="chips"><i style="background:#0A0A0A"></i><i style="background:#1E1E1E"></i><i style="background:#FFFFFF"></i></div><b>Mono</b><small>Black, white</small></button>
+        <button class="swatch" type="button" data-theme-pick="azure"><div class="chips"><i style="background:#EAF3FC"></i><i style="background:#68B0F0"></i><i style="background:#1D5BD0"></i></div><b>Azure</b><small>Light blue, blue</small></button>
+        <button class="swatch" type="button" data-theme-pick="mint"><div class="chips"><i style="background:#E4F5EC"></i><i style="background:#FF7A59"></i><i style="background:#0F9D58"></i></div><b>Mint</b><small>Green, coral</small></button>
+        <button class="swatch" type="button" data-theme-pick="sunset"><div class="chips"><i style="background:#FFF0E2"></i><i style="background:#FFC233"></i><i style="background:#F0521A"></i></div><b>Sunset</b><small>Orange, gold</small></button>
+        <button class="swatch" type="button" data-theme-pick="grape"><div class="chips"><i style="background:#1A1230"></i><i style="background:#F472B6"></i><i style="background:#B26BFF"></i></div><b>Grape</b><small>Purple, pink</small></button>
+        <button class="swatch" type="button" data-theme-pick="lemon"><div class="chips"><i style="background:#FFF8D2"></i><i style="background:#FF4D8D"></i><i style="background:#FFD21F"></i></div><b>Lemon</b><small>Yellow, pink</small></button>
+        <button class="swatch" type="button" data-theme-pick="bubblegum"><div class="chips"><i style="background:#FFE8F2"></i><i style="background:#22C3A6"></i><i style="background:#F0397F"></i></div><b>Bubblegum</b><small>Pink, teal</small></button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Training</h2></div>
+      <div class="card">
+        <div class="field"><div><span class="lbl">Sport</span><small id="set-sport"></small></div><button class="btn btn-ghost btn-sm" type="button" id="change-sport">Change</button></div>
+        <div class="field"><div><span class="lbl">Workouts</span><small id="set-plan"></small></div><button class="btn btn-ghost btn-sm" type="button" id="edit-plan">Customize</button></div>
+        <div class="field" id="days-row"><div><span class="lbl" id="days-l">Days per week</span><small>Plans are built around this</small></div>
+          <div class="stepper" role="group" aria-labelledby="days-l"><button type="button" aria-label="Fewer days" data-step="-1">−</button><output id="set-days">4</output><button type="button" aria-label="More days" data-step="1">+</button></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Body & goal</h2></div>
+      <div class="card">
+        <div class="field"><div><span class="lbl">Goal</span><small id="set-phase"></small></div><button class="btn btn-ghost btn-sm" type="button" id="change-goal">Change</button></div>
+        <div class="field"><div><span class="lbl">Body</span><small id="set-goal"></small></div><button class="btn btn-ghost btn-sm" type="button" id="edit-body">Edit</button></div>
+        <div class="field"><span class="lbl" id="units-l">Units</span><div class="pick sm" id="set-units" role="group" aria-labelledby="units-l"><button type="button" data-units="metric">kg · cm</button><button type="button" data-units="imperial">lb · ft</button></div></div>
+        <div class="field"><div><label for="food-switch">Calorie tracking</label><small id="set-kcal"></small></div><input type="checkbox" class="switch" id="food-switch"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Supplements</h2></div>
+      <div id="set-supps"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Reminders</h2></div>
+      <div class="card">
+        <div class="field"><div><label for="rem-on">Workout reminder</label><small>Only on days you still have sessions left</small></div><input type="checkbox" class="switch" id="rem-on"></div>
+        <div class="field"><label for="rem-time">Remind me at</label><input type="time" id="rem-time"></div>
+        <div class="field"><div><span class="lbl">This device</span><small id="push-state">Checking…</small></div><button class="btn btn-ghost btn-sm" type="button" id="push-btn" hidden>Turn on</button></div>
+        <p class="note" id="push-note" hidden></p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Home screen</h2></div>
+      <div class="card"><p class="note" id="install-note"></p><div class="field" id="install-row" hidden><span class="lbl">Install Represted</span><button class="btn btn-primary btn-sm" type="button" id="install-btn">Install</button></div></div>
+    </div>
+
+    <div class="section">
+      <div class="card"><div class="field"><span class="lbl">Account</span><button class="btn btn-ghost btn-sm" type="button" id="signout">Sign out</button></div></div>
+    </div>
+    <p class="disclaimer">General fitness guidance, not medical advice. Stop if something hurts.</p>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Main" hidden>
+    <button type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Today</button>
+    <button type="button" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2 5 5.6 5 10.2A5 5 0 0 1 7 13.2c0-2.3 1.2-3.8 2.4-5 .2 1.6 1 2.6 2.1 3C11.2 8.6 11 6 12 3z"/></svg>Log</button>
+    <button type="button" data-go="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</button>
+    <button type="button" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>History</button>
+    <button type="button" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet glass" id="sheet-cant" role="dialog" aria-modal="true" aria-labelledby="cant-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="cant-h">Skip today's workout?</h3>
+  <p id="cant-p">Pick what fits. Today won't add any muscle fatigue, and you can undo it until midnight.</p>
+  <div class="opts">
+    <button class="opt" type="button" data-cant="skipped" id="cant-skip">Skip it<small>Today becomes a rest day. The rest of your week stays on its days</small></button>
+    <button class="opt" type="button" data-cant="moved" id="cant-moved">Do it tomorrow<small>Today becomes a rest day; this session comes back next time</small></button>
+    <button class="opt" type="button" data-cant="other" id="cant-other">Train another way<small>Home workout, treadmill run, bike, swim: planned around your recovery</small></button>
+    <button class="opt" type="button" data-cant="short" id="cant-short">Do a 20-minute version now<small>Just the key work, no extras</small></button>
+  </div>
+</div>
+<div class="sheet glass" id="sheet-finish" role="dialog" aria-modal="true" aria-labelledby="fin-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="fin-h">How hard was it?</h3>
+  <p>This tunes your next plans: harder sessions need more recovery.</p>
+  <div class="rpe" id="rpe"></div>
+  <div class="rpe-l"><span>1 · easy</span><span>10 · all-out</span></div>
+  <button class="btn btn-primary" type="button" id="fin-save" disabled>Save workout</button>
+</div>
+<div class="sheet glass" id="sheet-swap" role="dialog" aria-modal="true" aria-labelledby="swap-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="swap-h">Swap exercise</h3>
+  <p id="swap-note"></p>
+  <div class="opts" id="swap-opts"></div>
+  <form id="swap-form" novalidate>
+    <label class="flbl" for="swap-name">Or type your own</label>
+    <input class="in" id="swap-name" maxlength="60" autocomplete="off" autocapitalize="sentences" placeholder="e.g. Dumbbell press">
+    <div class="msg err" id="swap-msg" role="alert" hidden></div>
+    <button class="btn btn-ghost" type="submit">Use this instead</button>
+  </form>
+</div>
+<div class="sheet glass" id="sheet-extra" role="dialog" aria-modal="true" aria-labelledby="extra-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="extra-h">Add extra exercise</h3>
+  <p>Type what you did. It's saved with this workout.</p>
+  <form id="extra-form" novalidate>
+    <label class="flbl" for="extra-name">Exercise</label>
+    <input class="in" id="extra-name" maxlength="60" autocomplete="off" autocapitalize="sentences" placeholder="e.g. Incline bench with my gym bro">
+    <div class="two">
+      <div><label class="flbl" for="extra-sets">Sets</label><input class="in" id="extra-sets" type="number" inputmode="numeric" min="1" max="10" value="3"></div>
+      <div><label class="flbl" for="extra-reps">Reps or time</label><input class="in" id="extra-reps" maxlength="12" autocomplete="off" value="10"></div>
+    </div>
+    <div class="msg err" id="extra-msg" role="alert" hidden></div>
+    <button class="btn btn-primary" type="submit">Add exercise</button>
+  </form>
+</div>
+<div class="sheet glass" id="sheet-exed" role="dialog" aria-modal="true" aria-labelledby="exed-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="exed-h">Add exercise</h3>
+  <form id="exed-form" novalidate autocomplete="off">
+    <label class="flbl" for="exed-name">Exercise</label>
+    <input class="in" id="exed-name" maxlength="60" autocapitalize="sentences" placeholder="Start typing, e.g. incline bench" role="combobox" aria-autocomplete="list" aria-controls="exed-sugg" aria-expanded="false">
+    <div class="opts sugg-list" id="exed-sugg" role="listbox" aria-label="Matching exercises"></div>
+    <div class="three">
+      <div><label class="flbl" for="exed-sets">Sets</label><input class="in" id="exed-sets" type="number" inputmode="numeric" min="1" max="10" value="3"></div>
+      <div><label class="flbl" for="exed-reps">Reps or time</label><input class="in" id="exed-reps" maxlength="12" value="10"></div>
+      <div><label class="flbl" for="exed-w">Weight <span class="muted" id="exed-wu">kg</span></label><input class="in" id="exed-w" type="number" inputmode="decimal" min="0" step="0.5" placeholder="optional"></div>
+    </div>
+    <span class="flbl" id="exed-m-l">Muscles it works</span>
+    <div class="chips" id="exed-muscles" role="group" aria-labelledby="exed-m-l"></div>
+    <p class="note" id="exed-m-note"></p>
+    <div class="msg err" id="exed-msg" role="alert" hidden></div>
+    <button class="btn btn-primary" type="submit" id="exed-save">Add exercise</button>
+    <button class="btn btn-ghost" type="button" id="exed-del" hidden>Remove exercise</button>
+  </form>
+</div>
+<div class="sheet glass" id="sheet-goal"role="dialog" aria-modal="true" aria-labelledby="goal-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="goal-h">Change your goal</h3>
+  <p>Switching from bulk to cut, or back? Your calories and workouts change from today. Your history stays.</p>
+  <div class="opts" id="goal-opts"></div>
+</div>
+<div class="sheet glass" id="sheet-supp" role="dialog" aria-modal="true" aria-labelledby="supp-h" data-liquid data-lg-scale="-28" hidden>
+  <h3 id="supp-h">Add a supplement</h3>
+  <p>Add every time of day you take it. Each time gets its own reminder.</p>
+  <form id="supp-form" novalidate>
+    <div class="chips scroll sugg" id="supp-sugg" aria-label="Common supplements"></div>
+    <label class="flbl" for="supp-name">Name</label>
+    <input class="in" id="supp-name" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="e.g. Creatine">
+    <label class="flbl" for="supp-dose">Amount <span class="muted">(optional)</span></label>
+    <input class="in" id="supp-dose" maxlength="40" autocomplete="off" placeholder="e.g. 5 g, 2 capsules">
+    <span class="flbl" id="supp-times-l">When you take it</span>
+    <div class="times" id="supp-times" role="group" aria-labelledby="supp-times-l"></div>
+    <button type="button" class="btn btn-ghost btn-sm addtime" id="supp-addtime">+ Add another time</button>
+    <div class="field"><div><label for="supp-remind">Remind me</label><small>A notification at each time</small></div><input type="checkbox" class="switch" id="supp-remind" checked></div>
+    <div class="msg err" id="supp-msg" role="alert" hidden></div>
+    <button class="btn btn-primary" type="submit" id="supp-save">Save</button>
+    <button class="btn btn-ghost" type="button" id="supp-del" hidden>Delete</button>
+  </form>
+</div>
+<div class="toast glass" id="toast" role="status" data-liquid></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

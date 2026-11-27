@@ -1,0 +1,73 @@
+/* Represted: shared tokens and themes */
+:root, [data-theme="crimson"] {
+  --bg:#08111F; --surface:#0F1C33; --surface-2:#162845; --ink:#EEF2F8; --muted:#93A3BD;
+  --line:#1E3152; --edge:#243A60; --accent:#A3132C; --accent-ink:#fff; --accent-text:#F0566E; --cool:#3D6BC4;
+  --glow:transparent; --glass-tint:#0F1C33; --glass-edge:#243A60; color-scheme:dark;
+}
+[data-theme="mono"] {
+  --bg:#0A0A0A; --surface:#141414; --surface-2:#1E1E1E; --ink:#F4F4F4; --muted:#9A9A9A;
+  --line:#262626; --edge:#333; --accent:#FFFFFF; --accent-ink:#000; --accent-text:#FFFFFF; --cool:#7D7D7D;
+  --glow:transparent; --glass-tint:#141414; --glass-edge:#333; color-scheme:dark;
+}
+[data-theme="azure"] {
+  --bg:#EAF3FC; --surface:#FFFFFF; --surface-2:#DCEBFA; --ink:#0A1A30; --muted:#4B5F7C;
+  --line:#D3E2F3; --edge:#BFD3EC; --accent:#1D5BD0; --accent-ink:#fff; --accent-text:#1D5BD0; --cool:#3E8FE0;
+  --glow:transparent; --glass-tint:#FFFFFF; --glass-edge:#BFD3EC; color-scheme:light;
+}
+[data-theme="mint"] {
+  --bg:#EDF7F1; --surface:#FFFFFF; --surface-2:#D9EFE2; --ink:#0F2A1E; --muted:#4A6A5A;
+  --line:#D2E8DB; --edge:#B7D8C4; --accent:#0E8A4F; --accent-ink:#fff; --accent-text:#0B7A45; --cool:#2B8FA0;
+  --glow:transparent; --glass-tint:#FFFFFF; --glass-edge:#B7D8C4; color-scheme:light;
+}
+[data-theme="sunset"] {
+  --bg:#FFF4EA; --surface:#FFFFFF; --surface-2:#FCE2CC; --ink:#2A1408; --muted:#7A5744;
+  --line:#F3DCC8; --edge:#E8C6A8; --accent:#D9480F; --accent-ink:#fff; --accent-text:#B93C0B; --cool:#2F8C74;
+  --glow:transparent; --glass-tint:#FFFFFF; --glass-edge:#E8C6A8; color-scheme:light;
+}
+[data-theme="grape"] {
+  --bg:#150F26; --surface:#1F1736; --surface-2:#2B2148; --ink:#F1ECFB; --muted:#A99DC8;
+  --line:#2F2550; --edge:#3D3066; --accent:#8B5CF6; --accent-ink:#fff; --accent-text:#B69BFF; --cool:#3FBF8A;
+  --glow:transparent; --glass-tint:#1F1736; --glass-edge:#3D3066; color-scheme:dark;
+}
+[data-theme="lemon"] {
+  --bg:#FFFBE6; --surface:#FFFFFF; --surface-2:#FCF1B8; --ink:#1F1B05; --muted:#665D2E;
+  --line:#F2E9B8; --edge:#E5D78A; --accent:#E5B800; --accent-ink:#1F1B05; --accent-text:#7A5C00; --cool:#2C64D6;
+  --glow:transparent; --glass-tint:#FFFFFF; --glass-edge:#E5D78A; color-scheme:light;
+}
+[data-theme="bubblegum"] {
+  --bg:#FFF0F6; --surface:#FFFFFF; --surface-2:#FCDCEA; --ink:#2B0A1A; --muted:#7A4A60;
+  --line:#F5D5E3; --edge:#EBBCD0; --accent:#D6336C; --accent-ink:#fff; --accent-text:#C2255C; --cool:#6A5AD8;
+  --glow:transparent; --glass-tint:#FFFFFF; --glass-edge:#EBBCD0; color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;letter-spacing:0;line-height:1.08;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.num{font-family:Gabarito,system-ui,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--cool);outline-offset:3px;border-radius:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;
+  border:1px solid transparent;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;
+  transition:transform .18s cubic-bezier(.3,1.5,.5,1),background .2s,border-color .2s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;border-color:var(--edge);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--muted)}
+
+/* Former glass panels: plain solid surfaces */
+.glass{position:relative;background:var(--surface);border:1px solid var(--edge);box-shadow:0 8px 24px #0000002e}
+
+.ready-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.ready-bar>i{display:block;height:100%;border-radius:inherit;background:var(--cool);transform-origin:left;
+  animation:fillbar .8s cubic-bezier(.2,1,.3,1) both .1s;transition:width .5s ease,background .3s}
+.ready-bar>i.low{background:var(--accent)}
+.ready-bar>i.mid{background:var(--muted)}
+@keyframes fillbar{from{transform:scaleX(0)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
