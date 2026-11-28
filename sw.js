@@ -1,5 +1,5 @@
 // Represted service worker: offline app shell + reminder notifications.
-const CACHE = 'represted-v17';
+const CACHE = 'represted-v18';
 const SHELL = [
   './', 'index.html', 'app.html', 'manifest.webmanifest',
   'assets/base.css', 'assets/app.css',

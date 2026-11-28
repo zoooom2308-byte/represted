@@ -2,7 +2,7 @@
 <html lang="en" data-theme="crimson">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RhKmn39CarteYxYeHuipOj6jIVqin800D6XiPbLGrf0=' 'sha256-kxEFc1d7LT9S9z7OyTUzsijUF5TFimOuBluv7kHQAtk=' 'sha256-qQL/tP1YK/cJiqauiXyqg37ix2EaET6mw8uyn/mSqtQ=' https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vtaxypufrkcrqdvlzjuu.supabase.co wss://vtaxypufrkcrqdvlzjuu.supabase.co https://world.openfoodfacts.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RhKmn39CarteYxYeHuipOj6jIVqin800D6XiPbLGrf0=' 'sha256-5iu2bhL7YZ4FFgDSpJVIqNOXUCx07uOC2pZpC0R6W64=' 'sha256-qQL/tP1YK/cJiqauiXyqg37ix2EaET6mw8uyn/mSqtQ=' https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://vtaxypufrkcrqdvlzjuu.supabase.co wss://vtaxypufrkcrqdvlzjuu.supabase.co https://world.openfoodfacts.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
 <script>try{var t=localStorage.getItem('rw-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111F">
@@ -208,6 +208,39 @@
   footer .wrap{align-items:center}
   footer .who{display:block;margin-top:6px}
   @media (max-width:900px){.life .wrap{gap:36px}.life .wrap>div:first-child{order:0}.wk{transform:none}}
+  .map{padding:120px 0 40px}
+  .map .head{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end}
+  .map h2{font-size:clamp(36px,5vw,72px);font-variation-settings:"wdth" 82;font-weight:800;max-width:12ch}
+  .map .head p{color:var(--muted);font-size:18px;max-width:40ch}
+  .sheet{position:relative;margin-top:48px;border:1px solid var(--edge);border-radius:28px;padding:24px;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+  .sheet svg{display:block;width:100%;height:auto;overflow:visible}
+  .sheet .body{fill:var(--surface-2);stroke:var(--edge);stroke-width:1.5}
+  .sheet .limb{stroke:var(--surface-2);stroke-linecap:round;fill:none}
+  .sheet .mu{opacity:0;transition:opacity .5s}
+  .sheet .mu.low{fill:url(#hatch);stroke:var(--accent);stroke-width:2}
+  .sheet .hatch{stroke:var(--accent);stroke-width:3} .sheet .mu.mid{fill:var(--muted)} .sheet .mu.ok{fill:var(--cool)}
+  .sheet .ld{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset .9s cubic-bezier(.6,0,.3,1)}
+  .sheet .pin{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;opacity:0;transition:opacity .3s}
+  .sheet .lb{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;transform-box:fill-box}
+  .sheet .lb .n{font:800 19px Gabarito,sans-serif;fill:var(--ink)}
+  .sheet .lb tspan.v{font:600 15px Nunito,sans-serif;fill:var(--muted)}
+  .sheet .lb tspan.v.low{fill:var(--accent-text)}
+  .sheet .cap{font:600 14px Nunito,sans-serif;fill:var(--muted)}
+  .sheet .reg{stroke:var(--muted);stroke-width:1;fill:none}
+  .sheet.play .mu{opacity:1}
+  .sheet.play .ld{stroke-dashoffset:0}
+  .sheet.play .pin,.sheet.play .lb{opacity:1;transform:none}
+  .sheet [data-d="1"]{transition-delay:.15s}.sheet [data-d="2"]{transition-delay:.35s}.sheet [data-d="3"]{transition-delay:.55s}
+  .sheet [data-d="4"]{transition-delay:.75s}.sheet [data-d="5"]{transition-delay:.95s}.sheet [data-d="6"]{transition-delay:1.15s}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:14px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+  .map-list{display:none;list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
+  .map-list li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+  .map-list li b{font-weight:700} .map-list li span{color:var(--muted)} .map-list li span.low{color:var(--accent-text)}
+  @media (max-width:900px){.map{padding:96px 0 24px}.map .head{grid-template-columns:1fr;gap:16px}}
+  @media (max-width:700px){.sheet{padding:12px;border-radius:20px}.sheet .co{display:none}.map-list{display:block}}
+  @media (prefers-reduced-motion:reduce){.sheet .mu,.sheet .pin,.sheet .lb{opacity:1;transform:none}.sheet .ld{stroke-dashoffset:0}}
   @media (prefers-reduced-motion:reduce){.notif,.wd.mv span,.wd.sh span{opacity:1;transform:none}.scrawl path{stroke-dashoffset:0}.scrawl span{opacity:1}}</style>
 </head>
 <body>
@@ -258,6 +291,64 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="map">
+    <div class="wrap">
+      <div class="head">
+        <h2>Every muscle runs on its own clock</h2>
+        <p>Saturday morning, two days after heavy squats. Chest, shoulders and triceps are fully back, so Represted plans push. Quads and hamstrings get another day.</p>
+      </div>
+      <div class="sheet" role="img" aria-label="Front and back of a body. Ready: chest, shoulders, triceps at 100%. Almost: lower back at 70%. Recovering: quads at 38%, hamstrings at 42%.">
+        <svg viewBox="0 0 760 420" aria-hidden="true">
+          <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V6"/></pattern></defs>
+          <path class="reg" d="M4 12h16M12 4v16M740 12h16M748 4v16M4 408h16M12 400v16M740 408h16M748 400v16"/>
+          <g transform="translate(80 0)">
+            <path class="limb" d="M110 92 98 165 100 228M190 92 202 165 200 228" stroke-width="18"/>
+            <path class="limb" d="M132 220 128 300 130 384M168 220 172 300 170 384" stroke-width="26"/>
+            <circle class="body" cx="150" cy="50" r="20"/><path class="body" d="M143 68h14v16h-14z"/>
+            <path class="body" d="M110 84Q150 74 190 84L184 192Q150 202 116 192Z"/><path class="body" d="M116 190H184L188 226Q150 232 112 226Z"/>
+            <circle class="mu ok" data-d="1" cx="110" cy="92" r="12"/><circle class="mu ok" data-d="1" cx="190" cy="92" r="12"/>
+            <path class="mu ok" data-d="2" d="M124 100h24v28q-13 5-24-3z"/><path class="mu ok" data-d="2" d="M176 100h-24v28q13 5 24-3z"/>
+            <ellipse class="mu low" data-d="3" cx="131" cy="262" rx="12" ry="34"/><ellipse class="mu low" data-d="3" cx="169" cy="262" rx="12" ry="34"/>
+            <text class="cap" x="150" y="412" text-anchor="middle">Front</text>
+          </g>
+          <g transform="translate(380 0)">
+            <path class="limb" d="M110 92 98 165 100 228M190 92 202 165 200 228" stroke-width="18"/>
+            <path class="limb" d="M132 220 128 300 130 384M168 220 172 300 170 384" stroke-width="26"/>
+            <circle class="body" cx="150" cy="50" r="20"/><path class="body" d="M143 68h14v16h-14z"/>
+            <path class="body" d="M110 84Q150 74 190 84L184 192Q150 202 116 192Z"/><path class="body" d="M116 190H184L188 226Q150 232 112 226Z"/>
+            <ellipse class="mu ok" data-d="4" cx="104" cy="128" rx="8" ry="22" transform="rotate(9 104 128)"/><ellipse class="mu ok" data-d="4" cx="196" cy="128" rx="8" ry="22" transform="rotate(-9 196 128)"/>
+            <rect class="mu mid" data-d="5" x="133" y="150" width="34" height="34" rx="8"/>
+            <ellipse class="mu low" data-d="6" cx="131" cy="272" rx="12" ry="30"/><ellipse class="mu low" data-d="6" cx="169" cy="272" rx="12" ry="30"/>
+            <text class="cap" x="150" y="412" text-anchor="middle">Back</text>
+          </g>
+          <g class="co">
+            <path class="ld" data-d="1" d="M20 86H140L190 92"/><circle class="pin" data-d="1" cx="190" cy="92" r="4"/>
+            <text class="lb" data-d="1" x="20" y="56"><tspan class="n">Shoulders</tspan><tspan class="v" x="20" dy="22">100% · ready</tspan></text>
+            <path class="ld" data-d="2" d="M20 180H150L216 114"/><circle class="pin" data-d="2" cx="216" cy="114" r="4"/>
+            <text class="lb" data-d="2" x="20" y="150"><tspan class="n">Chest</tspan><tspan class="v" x="20" dy="22">100% · ready</tspan></text>
+            <path class="ld" data-d="3" d="M20 330H160L211 260"/><circle class="pin" data-d="3" cx="211" cy="260" r="4"/>
+            <text class="lb" data-d="3" x="20" y="300"><tspan class="n">Quads</tspan><tspan class="v low" x="20" dy="22">38% · recovering</tspan></text>
+            <path class="ld" data-d="4" d="M740 116H620L576 128"/><circle class="pin" data-d="4" cx="576" cy="128" r="4"/>
+            <text class="lb" data-d="4" x="740" y="86" text-anchor="end"><tspan class="n">Triceps</tspan><tspan class="v" x="740" dy="22">100% · ready</tspan></text>
+            <path class="ld" data-d="5" d="M740 230H620L550 172"/><circle class="pin" data-d="5" cx="550" cy="172" r="4"/>
+            <text class="lb" data-d="5" x="740" y="200" text-anchor="end"><tspan class="n">Lower back</tspan><tspan class="v" x="740" dy="22">70% · almost</tspan></text>
+            <path class="ld" data-d="6" d="M740 330H630L551 276"/><circle class="pin" data-d="6" cx="551" cy="276" r="4"/>
+            <text class="lb" data-d="6" x="740" y="300" text-anchor="end"><tspan class="n">Hamstrings</tspan><tspan class="v low" x="740" dy="22">42% · recovering</tspan></text>
+          </g>
+        </svg>
+      </div>
+      <ul class="map-list">
+        <li><b>Chest</b><span>100% · ready</span></li>
+        <li><b>Shoulders</b><span>100% · ready</span></li>
+        <li><b>Triceps</b><span>100% · ready</span></li>
+        <li><b>Lower back</b><span>70% · almost</span></li>
+        <li><b>Hamstrings</b><span class="low">42% · recovering</span></li>
+        <li><b>Quads</b><span class="low">38% · recovering</span></li>
+      </ul>
+      <div class="legend"><span><i style="background:var(--cool)"></i>Ready to train</span><span><i style="background:var(--muted)"></i>Almost</span><span><i style="background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 4px);box-shadow:0 0 0 1.5px var(--accent) inset"></i>Still recovering</span></div>
     </div>
   </section>
 
@@ -384,7 +475,12 @@ if (window.gsap && window.ScrollTrigger && !reduce && wide) {
 
 // The week reshuffle and the lock-screen reminders play when they scroll into view
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); } }), { threshold: .5 });
-document.querySelectorAll('.wk, .lock').forEach(el => io.observe(el));
+document.querySelectorAll('.wk, .lock, .sheet').forEach(el => io.observe(el));
+
+// On phones the callouts move into a list below, so crop the drawing to just the two bodies
+const narrow = matchMedia('(max-width: 700px)'), sheetSvg = document.querySelector('.sheet svg');
+const crop = () => sheetSvg.setAttribute('viewBox', narrow.matches ? '170 20 420 400' : '0 0 760 420');
+crop(); narrow.addEventListener('change', crop);
 </script>
 </body>
 </html>
