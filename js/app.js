@@ -462,11 +462,12 @@ function renderToday() {
     const tmr = new Date(now); tmr.setDate(tmr.getDate() + 1); tmr.setHours(17, 0, 0, 0);
     const nc = custom() ? nextCustom() : null;
     const nextTitle = custom() ? (nc ? `${nc.name} on ${nc.when}` : '') : P.chooseTemplate(S.profile, allLoad(), tmr).tpl.title;
+    const wl = windowLine();
     const setsDone = (doneRow.exercises || []).reduce((s, e) => s + (e.log || []).filter(x => x.done).length, 0);
     $('#today-title').textContent = 'Done for today';
     $('#today-why').textContent = `${doneRow.title} is logged. Recovery starts now. That's where you actually get better.`;
     body.innerHTML = `<div class="donebox"><span class="num">${doneRow.actual_min ?? '–'}′</span><p>${esc(doneRow.title)} · ${setsDone} sets/blocks logged · effort ${doneRow.rpe ?? '–'}/10 · about ${n0(NU.workoutKcal(doneRow, bodyKg()))} kcal burned</p>
-      <p>${wk.doneCount >= wk.target ? `That's ${wk.doneCount} of ${wk.target} this week. Target hit, enjoy the rest days.` : nextTitle ? `Next time: <b style="color:var(--ink)">${esc(nextTitle)}</b>.` : ''}</p></div>
+      <p>${wk.doneCount >= wk.target ? `That's ${wk.doneCount} of ${wk.target} this week. Target hit, enjoy the rest days.` : nextTitle ? `Next time: <b style="color:var(--ink)">${esc(nextTitle)}</b>.` : ''}</p>${wl ? `<p class="win">${wl}</p>` : ''}</div>
       <button class="linkish golog" type="button" data-golog>Did something else today? Log it</button>
       <div class="section"><div class="sec-head"><h2>Recovery now</h2></div><div class="card">${readinessHTML(P.readiness(rSport(), allLoad()))}</div></div>`;
     return;
@@ -478,7 +479,7 @@ function renderToday() {
     $('#today-why').textContent = restRow.status === 'moved'
       ? (mine ? `${restRow.title} moved to tomorrow, and the rest of your week moved back a day.` : `You moved ${restRow.title} to another day. It'll be waiting next time you train.`)
       : (mine ? `You skipped ${restRow.title}. The rest of your week stays on its days.` : `You skipped ${restRow.title} this week. Rest counts too.`);
-    body.innerHTML = `<div class="donebox"><p>Changed your mind? You can undo this until midnight.</p><div class="row"><button class="btn btn-primary" type="button" id="undo-rest">Undo, train today</button></div></div>
+    body.innerHTML = `<div class="donebox">${(w => w ? `<p class="win">${w}</p>` : '')(windowLine())}<p>Changed your mind? You can undo this until midnight.</p><div class="row"><button class="btn btn-primary" type="button" id="undo-rest">Undo, train today</button></div></div>
       <button class="linkish golog" type="button" data-golog>Did something else today? Log it</button>
       <div class="section"><div class="sec-head"><h2>Recovery</h2></div><div class="card">${readinessHTML(custom() ? P.readiness(rSport(), allLoad()) : S.choice.ready)}</div></div>`;
     $('#undo-rest').onclick = async () => {
@@ -495,7 +496,7 @@ function renderToday() {
   if (wk.doneCount >= wk.target && !S.forceTrain) {
     $('#today-title').textContent = 'Rest day';
     $('#today-why').textContent = `You've hit your ${wk.target} sessions this week. Rest is where the training pays off.`;
-    body.innerHTML = `<div class="donebox"><p>Feeling fresh and want more?</p><div class="row"><button class="btn btn-ghost" type="button" id="force">Plan a bonus session</button></div></div>
+    body.innerHTML = `<div class="donebox">${(w => w ? `<p class="win">${w}</p>` : '')(windowLine())}<p>Feeling fresh and want more?</p><div class="row"><button class="btn btn-ghost" type="button" id="force">Plan a bonus session</button></div></div>
       <button class="linkish golog" type="button" data-golog>Did something else today? Log it</button>
       <div class="section"><div class="sec-head"><h2>Recovery</h2></div><div class="card">${readinessHTML(S.choice.ready)}</div></div>`;
     $('#force').onclick = () => { S.forceTrain = true; renderToday(); };
@@ -544,6 +545,66 @@ function nextCustom() {
   }
   return null;
 }
+/* ---------------- workout window ----------------
+   When the next session's main muscles are back to ready (85%+), the window opens. Never the same day you
+   already trained or chose rest, never before 07:00. The time is saved to the profile so the server can
+   send a push the moment it opens. Returns { at: Date|null, title, open }. */
+function workoutWindow() {
+  const now = new Date(), load = allLoad();
+  const settled = todayRows().length > 0;   // trained, skipped or moved today
+  const morning = d => { const x = new Date(d); x.setHours(7, 0, 0, 0); return x; };
+  let from = now;
+  if (settled) { from = new Date(now); from.setDate(from.getDate() + 1); from = morning(from); }
+  else if (now.getHours() < 7) from = morning(now);
+  const avgOf = (r, areas) => areas.length ? areas.reduce((s, a) => s + (r[a] ?? 100), 0) / areas.length : 100;
+  let title = '', test;
+  if (custom()) {
+    let day = null, work = null;
+    for (let i = settled ? 1 : 0; i <= 8 && !work; i++) {
+      const d = new Date(now); d.setDate(d.getDate() + i);
+      const s = CU.planToday(S.profile.custom_plan, S.workouts, d);
+      if (s?.work) { day = i ? morning(d) : now; work = s.work; }
+    }
+    if (!work) return { at: null, title: '', open: false };
+    if (day > from) from = day;
+    title = work.name || 'Your workout';
+    const areas = [...new Set((work.items || []).map(it => (it.areas?.length ? it.areas : CU.guessAreas(it.name))[0]).filter(Boolean))];
+    test = t => avgOf(P.readiness(rSport(), load, t), areas) >= P.WINDOW_READY;
+  } else {
+    const wk = P.weekPlan(S.profile, S.workouts, S.choice);
+    if (wk.doneCount >= wk.target) {   // weekly target hit: next window is next week
+      const mon = new Date(now); mon.setDate(mon.getDate() + ((8 - mon.getDay()) % 7 || 7));
+      from = morning(mon);
+    }
+    let pick = null;
+    test = t => { const c = P.chooseTemplate(S.profile, load, t); if (c.key !== 'recovery' && c.prim >= P.WINDOW_READY) { pick = c; return true; } return false; };
+    const at = P.windowOpens(test, from);
+    title = pick?.tpl.title || '';
+    return { at, title, open: !!at && at <= now };
+  }
+  const at = P.windowOpens(test, from);
+  return { at, title, open: !!at && at <= now };
+}
+const windowWhen = d => {
+  const t = new Date(), tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const day = P.dateKey(d) === P.dateKey(t) ? 'today' : P.dateKey(d) === P.dateKey(tm) ? 'tomorrow' : d.toLocaleDateString(undefined, { weekday: 'long' });
+  return `${day} around ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+};
+/* one line for Today, and keep the profile's window time current for the push */
+function windowLine() {
+  let w;
+  try { w = workoutWindow(); } catch (_) { return ''; }
+  syncWindow(w);
+  if (!w.at || w.open) return '';
+  return `Next workout window opens ${windowWhen(w.at)}${w.title ? ` (${esc(w.title)})` : ''}.${S.profile.window_alert !== false ? " We'll ping you when it's open." : ''}`;
+}
+function syncWindow(w) {
+  if (!w.at || w.open) return;   // already open: nothing to schedule
+  const old = S.profile.window_at ? new Date(S.profile.window_at) : null;
+  if (old && Math.abs(old - w.at) < 20 * 60e3 && S.profile.window_title === w.title) return;
+  saveProfile({ window_at: w.at.toISOString(), window_title: (w.title || '').slice(0, 80) });
+}
+
 /* one planned exercise, ready to log: starts from the weight you last used for that exact name */
 function customItem(it) {
   const l = newLift({ name: it.name, sets: it.sets, reps: it.reps, min: it.sets * 2 + 1, bw: !!it.bw });
@@ -1250,6 +1311,7 @@ function renderSettings() {
   $('#food-switch').checked = !!p.track_food;
   $('#set-kcal').textContent = t ? `${n0(t.kcal)} kcal a day, plus what you burn` : 'Needs your body details first';
   $('#rem-on').checked = p.reminder_enabled;
+  $('#win-on').checked = p.window_alert !== false;
   $('#rem-time').value = (p.reminder_time || '17:30').slice(0, 5);
   setTheme(p.theme, false);
   renderSuppList($('#set-supps'));
@@ -1439,6 +1501,7 @@ $$('[data-step]').forEach(b => b.onclick = () => {
   clearTimeout(daysT); daysT = setTimeout(() => saveProfile({ days_per_week: d }), 500);
 });
 $('#rem-on').onchange = e => saveProfile({ reminder_enabled: e.target.checked });
+$('#win-on').onchange = e => { saveProfile({ window_alert: e.target.checked }); if (e.target.checked && pushSupport() === 'ok' && Notification.permission !== 'granted') subscribePush().catch(() => {}); };
 $('#rem-time').onchange = e => { if (e.target.value) saveProfile({ reminder_time: e.target.value, last_reminded_on: null }); };
 $('#signout').onclick = async () => { stopTimer(); await sb.auth.signOut(); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.deferredInstall = e; if ($('#s-settings').classList.contains('on')) renderSettings(); });

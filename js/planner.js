@@ -32,7 +32,20 @@ export function readiness(sportKey, workouts, now = new Date()) {
   return Object.fromEntries(sport.areas.map(a => [a, Math.round(clamp(100 - fat[a], 0, 100))]));
 }
 
-export const readinessWord = v => v < 60 ? 'Recovering' : v < 85 ? 'Almost' : 'Ready';
+export const WINDOW_READY = 85;   // a workout window opens when the session's main muscles reach this
+/**
+ * First moment from `from` (stepping 30 min, up to `maxH` hours) when `test(t)` says the window is open.
+ * Returns a Date, or null if it doesn't open in that time.
+ */
+export function windowOpens(test, from, maxH = 120) {
+  for (let m = 0; m <= maxH * 60; m += 30) {
+    const t = new Date(+from + m * 60e3);
+    if (test(t)) return t;
+  }
+  return null;
+}
+
+export const readinessWord =v => v < 60 ? 'Recovering' : v < 85 ? 'Almost' : 'Ready';
 export const readinessClass = v => v < 60 ? 'low' : v < 85 ? 'mid' : '';
 
 function consecutiveDaysBefore(workouts, today) {
